@@ -24,6 +24,23 @@ $env:OLLAMA_MODEL = 'llama3.2:3b'
 
 El adaptador usa [el contrato de chat de Ollama](https://docs.ollama.com/api/chat) y valida su respuesta con Pydantic. La cuota y el control de solicitudes en curso están dimensionados para un proceso local. La instalación de un modelo y su latencia se deben comprobar en el equipo elegido.
 
+## Repetir la prueba con llama.cpp
+
+Usá una versión reciente de [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13035) y descargá el archivo Q4_K_M de [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9). Guardá los pesos fuera del repositorio. En una terminal iniciá el modelo:
+
+```powershell
+llama-server -m ruta\qwen2.5-1.5b-instruct-q4_k_m.gguf --alias qwen2.5-1.5b-instruct --host 127.0.0.1 --port 8091 -t 8 -c 4096 -np 2 -ngl 0 --no-ui
+```
+
+En otra terminal, con el entorno de Python del proyecto, iniciá la aplicación:
+
+```powershell
+$env:CAMPUS_MODE = 'llama.cpp'
+python -m uvicorn campus.app:app_factory --factory --host 127.0.0.1 --port 8080
+```
+
+Ejecutá `python evaluate_inference.py` para verificar categoría, fuente y derivación manual con cuatro casos. La salida de Uvicorn muestra los tokens y la latencia informados en esa corrida. Consultá [la evaluación local](docs/inferencia-local.md) para ver resultados y límites.
+
 La [comparación entre la consigna y la guía](docs/consigna-y-alcance.md) lista la evidencia pendiente para la publicación y el informe.
 
 ## Evaluar fuentes

@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .contracts import NewTicket, ReviewedText, Revision
-from .drafting import InferenceUnavailable, ollama_draft, redact, sample_draft
+from .drafting import InferenceUnavailable, generate_draft, redact, sample_draft
 from .retrieval import Corpus
 from .storage import Tickets
 
@@ -59,9 +59,14 @@ class LimitRequestBody:
 
 def create_app(database: Path, corpus_path: Path = PACKAGE / "corpus.json") -> FastAPI:
     mode = os.getenv("CAMPUS_MODE", "demo")
-    if mode not in {"demo", "ollama"}:
-        raise ValueError("CAMPUS_MODE debe ser demo u ollama")
-    model = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
+    if mode not in {"demo", "ollama", "llama.cpp"}:
+        raise ValueError("CAMPUS_MODE debe ser demo, ollama o llama.cpp")
+    if mode == "llama.cpp":
+        model = os.getenv("LLAMA_MODEL", "qwen2.5-1.5b-instruct")
+        inference_url = os.getenv("LLAMA_URL", "http://127.0.0.1:8091")
+    else:
+        model = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
+        inference_url = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
     corpus = Corpus(corpus_path)
     store = Tickets(database)
     running: set[str] = set()
@@ -69,7 +74,7 @@ def create_app(database: Path, corpus_path: Path = PACKAGE / "corpus.json") -> F
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         async with httpx.AsyncClient(
-            base_url=os.getenv("OLLAMA_URL", "http://127.0.0.1:11434"),
+            base_url=inference_url,
             timeout=httpx.Timeout(24, connect=2), trust_env=False,
         ) as client:
             app.state.inference = client
@@ -143,7 +148,7 @@ def create_app(database: Path, corpus_path: Path = PACKAGE / "corpus.json") -> F
 
     @app.get("/api/status")
     def status() -> dict:
-        return {"mode": mode, "model": model if mode == "ollama" else None}
+        return {"mode": mode, "model": model if mode != "demo" else None}
 
     @app.get("/api/tickets")
     def list_tickets(request: Request) -> list[dict]:
@@ -177,7 +182,9 @@ def create_app(database: Path, corpus_path: Path = PACKAGE / "corpus.json") -> F
                     result = sample_draft(sources)
                 else:
                     try:
-                        result = await ollama_draft(request.app.state.inference, model, ticket["query"], sources)
+                        result = await generate_draft(
+                            request.app.state.inference, mode, model, ticket["query"], sources,
+                        )
                     except InferenceUnavailable:
                         pass
             active = corpus.active(date.today())
@@ -196,7 +203,9 @@ def create_app(database: Path, corpus_path: Path = PACKAGE / "corpus.json") -> F
                 saved = update(session, ticket, "manual", {"message": message})
             LOG.info("draft %s", json.dumps({
                 "ticket": ticket_id, "payload": payload.model_dump(), "http": 200,
-                "state": saved["state"], "mode": mode, "elapsed_ms": round((time.perf_counter() - start) * 1000, 2),
+                "state": saved["state"], "mode": mode, "model": model if mode != "demo" else None,
+                "refs": saved["data"].get("refs", []),
+                "elapsed_ms": round((time.perf_counter() - start) * 1000, 2),
                 "provider_http": result.provider_status if result else None,
                 "prompt_tokens": result.prompt_tokens if result else None,
                 "completion_tokens": result.completion_tokens if result else None,
