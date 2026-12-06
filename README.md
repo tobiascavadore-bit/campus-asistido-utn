@@ -43,6 +43,8 @@ Ejecutá `python evaluate_inference.py` para verificar categoría, fuente y deri
 
 La [comparación entre la consigna y la guía](docs/consigna-y-alcance.md) lista la evidencia pendiente para la publicación y el informe.
 
+Los [diagramas y el guion de prueba](docs/arquitectura-y-verificacion.md) describen el recorrido y la verificación con un usuario. La [preparación de publicación](docs/publicacion.md) explica cómo conservar el historial local y verificar el acceso de la cátedra.
+
 ## Evaluar fuentes
 
 Ejecutá `python evaluate_retrieval.py` desde esta carpeta. El resultado incluye referencias esperadas y devueltas, precisión, recall, abstenciones y vigencia por caso.
