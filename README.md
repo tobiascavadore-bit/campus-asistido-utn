@@ -25,3 +25,7 @@ $env:OLLAMA_MODEL = 'llama3.2:3b'
 El adaptador usa [el contrato de chat de Ollama](https://docs.ollama.com/api/chat) y valida su respuesta con Pydantic. La cuota y el control de solicitudes en curso están dimensionados para un proceso local. La instalación de un modelo y su latencia se deben comprobar en el equipo elegido.
 
 La [comparación entre la consigna y la guía](docs/consigna-y-alcance.md) lista la evidencia pendiente para la publicación y el informe.
+
+## Evaluar fuentes
+
+Ejecutá `python evaluate_retrieval.py` desde esta carpeta. El resultado incluye referencias esperadas y devueltas, precisión, recall, abstenciones y vigencia por caso.
