@@ -48,3 +48,5 @@ Los [diagramas y el guion de prueba](docs/arquitectura-y-verificacion.md) descri
 ## Evaluar fuentes
 
 Ejecutá `python evaluate_retrieval.py` desde esta carpeta. El resultado incluye referencias esperadas y devueltas, precisión, recall, abstenciones y vigencia por caso.
+
+La [evaluación adicional de recuperación](docs/evaluacion-recuperacion.md) compara el buscador vigente con embeddings en casos que usan paráfrasis y verifica qué pasa al cambiar la versión de una fuente.

@@ -11,7 +11,7 @@ flowchart LR
     C[(Corpus sintético versionado)] --> R
     R --> M[Fuentes y categorías válidas]
     M --> A
-    A -- Consulta redactada y fuentes --> L[llama.cpp + Qwen]
+    A -- Consulta con identificadores ocultos y fuentes --> L[llama.cpp + Qwen]
     L --> K[Caché de atención KV del modelo]
     L -- Borrador JSON y uso --> A
     A -- Validación y revisión --> W
@@ -29,7 +29,7 @@ sequenceDiagram
     participant L as Modelo
     O->>W: Cargar consulta ficticia
     W->>A: POST /api/tickets, NewTicket
-    A->>A: Validar y redactar identificadores
+    A->>A: Validar y ocultar identificadores
     A->>D: Guardar consulta y revisión
     A-->>W: 201, ticket
     O->>W: Preparar borrador
