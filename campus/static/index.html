@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mesa de ayuda · Campus</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">CA</span><span>Campus Asistido</span></div>
+    <span id="mode" class="tag">Cargando</span>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">Soporte académico</p>
+      <h1>Mesa de ayuda</h1>
+      <p>Clasificá consultas y revisá las fuentes antes de aprobar una respuesta.</p>
+    </section>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <div class="workspace">
+      <aside class="panel" aria-labelledby="queue-title">
+        <div class="panel-heading"><h2 id="queue-title">Bandeja</h2><button id="new" class="quiet" type="button">Nueva</button></div>
+        <ul id="tickets" class="tickets"></ul>
+        <p id="empty" class="muted">Todavía no hay consultas en esta sesión.</p>
+      </aside>
+      <section class="panel content" aria-label="Consulta">
+        <form id="create">
+          <h2>Nueva consulta</h2>
+          <p class="muted">Usá datos ficticios para probar el flujo.</p>
+          <label for="query">Consulta del alumno</label>
+          <textarea id="query" name="query" minlength="15" maxlength="1200" required rows="5" placeholder="Ej. No puedo ingresar al aula virtual y olvidé mi contraseña."></textarea>
+          <div class="samples" aria-label="Consultas de ejemplo">
+            <button type="button" class="quiet sample" data-query="No puedo ingresar al aula virtual y olvidé mi contraseña.">Acceso al aula</button>
+            <button type="button" class="quiet sample" data-query="¿Dónde consulto la fecha de cierre de una actividad?">Fecha de entrega</button>
+            <button type="button" class="quiet sample" data-query="Quiero consultar por el menú del comedor universitario.">Sin fuente</button>
+          </div>
+          <div class="actions">
+            <button class="primary" type="submit">Crear consulta</button>
+            <button class="quiet" type="reset">Limpiar</button>
+          </div>
+        </form>
+        <div id="detail" hidden>
+          <div class="panel-heading"><h2 id="detail-title" tabindex="-1">Consulta</h2><span id="state" class="tag"></span></div>
+          <p id="ticket-text" class="question"></p>
+          <p id="guidance" class="muted"></p>
+          <div id="citations" hidden>
+            <h3>Fuentes del borrador</h3>
+            <div id="sources"></div>
+          </div>
+          <div class="actions" id="draft-actions">
+            <button id="draft" class="primary" type="button">Preparar borrador</button>
+            <button id="manual" class="quiet" type="button">Redactar manualmente</button>
+          </div>
+          <form id="review" hidden>
+            <label for="reply">Respuesta para revisar</label>
+            <textarea id="reply" minlength="20" maxlength="1800" required rows="6"></textarea>
+            <label class="check"><input id="confirmed" type="checkbox" required> Revisé el texto y confirmo esta respuesta.</label>
+            <button id="save" class="primary" type="submit">Aprobar respuesta</button>
+          </form>
+          <div id="resolution" hidden>
+            <h3>Respuesta registrada</h3>
+            <p id="resolved-text" class="question"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
