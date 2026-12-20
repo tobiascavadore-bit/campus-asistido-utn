@@ -8,6 +8,7 @@ let manual = false;
 let busy = false;
 
 async function api(path, data) {
+  if (window.campusBrowserApi) return window.campusBrowserApi(path, data, notice);
   const options = data === undefined ? {} : {
     method: "POST",
     headers: {"Content-Type": "application/json"},
@@ -83,7 +84,8 @@ function renderTicket() {
     ? (ticket.data.message || "Redactá una respuesta para esta consulta.")
     : (reviewing ? [
         ticket.data.category,
-        ticket.data.origin === "demo" ? "Borrador de ejemplo" : "Borrador de IA",
+        ticket.data.origin === "demo" ? "Borrador de ejemplo" :
+          (ticket.data.origin === "browser" ? "Borrador basado en fuentes" : "Borrador de IA"),
         "Comprobá las fuentes antes de aprobar",
       ].join(" · ") : "");
   const sources = (ticket.data.sources || []).map((source) => {
@@ -105,6 +107,11 @@ function renderTicket() {
   el("save").textContent = manual ? "Guardar respuesta manual" : "Aprobar respuesta";
   el("resolution").hidden = !resolved;
   el("resolved-text").textContent = resolved ? ticket.data.reply : "";
+  const diagnostic = el("diagnostic");
+  if (diagnostic) {
+    diagnostic.hidden = !ticket.data.metrics;
+    el("diagnostic-data").textContent = ticket.data.metrics ? JSON.stringify(ticket.data.metrics, null, 2) : "";
+  }
 }
 
 function openTicket(ticket, focus = false) {
@@ -178,7 +185,8 @@ el("review").addEventListener("submit", (event) => {
 task("Abriendo la bandeja…", async () => {
   const [status, stored] = await Promise.all([api("status"), api("tickets")]);
   el("mode").textContent = status.mode === "demo" ? "Demostración · datos ficticios"
-    : (status.mode === "groq" ? "IA remota · datos ficticios" : "IA local · " + status.model);
+    : (status.mode === "browser" ? "IA en el navegador · datos ficticios" :
+      (status.mode === "groq" ? "IA remota · datos ficticios" : "IA local · " + status.model));
   tickets = stored;
   renderQueue();
 });

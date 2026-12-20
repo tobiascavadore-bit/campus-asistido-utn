@@ -69,7 +69,23 @@ sequenceDiagram
 | Datos | SQLite y corpus versionado | Transacciones locales, baja complejidad y verificación de revisiones. PostgreSQL y pgvector quedan como alternativa para índices vectoriales y mayor concurrencia. |
 | IA | Qwen2.5-1.5B-Instruct con llama.cpp | Borradores breves con esquema y coste de inferencia medible en CPU. Un modelo mayor o remoto se justifica si mejora las respuestas dentro de la latencia y presupuesto acordados. |
 | Orquestación | Código de aplicación | El modelo recibe contexto y devuelve texto estructurado. El servidor decide transiciones, permisos y reintentos que el operador inicia. Un framework de agentes agregaría piezas sin una necesidad probada. |
-| Hosting | Pendiente de selección | El servicio final requiere HTTPS, disponibilidad durante corrección, recursos para el modelo, logs y un plan de persistencia. Verificar tiempos y acceso desde fuera antes de elegir el enlace. |
+| Hosting | GitHub Pages (edición web) | Sirve la interfaz y el corpus por HTTPS. El modelo semántico corre en el navegador y las consultas se guardan localmente. El alojamiento remoto del backend FastAPI y su generación Qwen queda pendiente. |
+
+## Arquitectura de la edición pública
+
+```mermaid
+flowchart LR
+    H[GitHub Pages HTTPS] --> W[Interfaz y adaptador JS]
+    H --> C[Corpus JSON versionado]
+    C --> W
+    M[Pesos E5 / CDN] --> E[Transformers.js y WASM]
+    W --> E
+    E -- Similitud y fuente --> W
+    W --> D[(LocalStorage: tickets)]
+    W --> O[Operador confirma]
+```
+
+El modelo y sus embeddings se mantienen en memoria de la página; la caché de archivos del navegador puede acelerar nuevas visitas. Los datos son ficticios y existen en el equipo donde se abre la interfaz. El cálculo semántico no necesita una clave de API. Los controles de almacenamiento del navegador tienen alcance de demostración y el backend local aporta validación, transacciones y aislamiento por sesión.
 
 ## Guion de prueba con una persona
 
