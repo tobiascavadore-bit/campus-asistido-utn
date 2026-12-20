@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: campus-asistido-utn
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn campus.app:app_factory --factory --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/status
+    envVars:
+      - key: CAMPUS_MODE
+        value: groq
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: GROQ_API_KEY
+        sync: false
+      - key: CAMPUS_DB
+        value: runtime/campus.sqlite3
+      - key: CAMPUS_SESSION_SECRET
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: 3.12.12

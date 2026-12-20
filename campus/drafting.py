@@ -72,12 +72,26 @@ async def generate_draft(
     schema["properties"]["refs"]["items"]["enum"] = sorted(categories)
     schema["properties"]["category"]["enum"] = sorted(set(categories.values()))
     payload = {"model": model, "messages": messages, "stream": False}
-    if mode == "llama.cpp":
+    if mode in {"llama.cpp", "groq"}:
         path = "/v1/chat/completions"
-        payload.update({
-            "response_format": {"type": "json_schema", "schema": schema},
-            "temperature": 0, "max_tokens": 320,
-        })
+        if mode == "groq":
+            # The remote strict-schema API accepts a subset of JSON Schema.
+            # Length and uniqueness are still validated by Pydantic below.
+            for field in schema["properties"].values():
+                for setting in ("minLength", "maxLength", "minItems", "maxItems"):
+                    field.pop(setting, None)
+            payload.update({
+                "response_format": {"type": "json_schema", "json_schema": {
+                    "name": "campus_draft", "strict": True, "schema": schema,
+                }},
+                "reasoning_effort": "low", "temperature": 0, "max_completion_tokens": 1200,
+            })
+            path = "v1/chat/completions"
+        else:
+            payload.update({
+                "response_format": {"type": "json_schema", "schema": schema},
+                "temperature": 0, "max_tokens": 320,
+            })
     else:
         path = "/api/chat"
         payload.update({"format": schema, "options": {"temperature": 0, "num_predict": 320}})
@@ -86,7 +100,7 @@ async def generate_draft(
             response = await client.post(path, json=payload)
             response.raise_for_status()
             result = response.json()
-            if mode == "llama.cpp":
+            if mode in {"llama.cpp", "groq"}:
                 output = result["choices"][0]
                 if output["finish_reason"] != "stop":
                     raise ValueError("Salida incompleta")

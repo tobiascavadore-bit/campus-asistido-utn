@@ -1,4 +1,6 @@
 import json
+import hashlib
+import hmac
 import logging
 import os
 import re
@@ -59,23 +61,43 @@ class LimitRequestBody:
 
 def create_app(database: Path, corpus_path: Path = PACKAGE / "corpus.json") -> FastAPI:
     mode = os.getenv("CAMPUS_MODE", "demo")
-    if mode not in {"demo", "ollama", "llama.cpp"}:
-        raise ValueError("CAMPUS_MODE debe ser demo, ollama o llama.cpp")
+    if mode not in {"demo", "ollama", "llama.cpp", "groq"}:
+        raise ValueError("Modo de inferencia desconocido")
+    headers = {}
     if mode == "llama.cpp":
         model = os.getenv("LLAMA_MODEL", "qwen2.5-1.5b-instruct")
         inference_url = os.getenv("LLAMA_URL", "http://127.0.0.1:8091")
+    elif mode == "groq":
+        model = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+        inference_url = "https://api.groq.com/openai"
+        key = os.getenv("GROQ_API_KEY")
+        if not key:
+            raise ValueError("Configurá GROQ_API_KEY en el servidor")
+        headers = {"Authorization": f"Bearer {key}"}
     else:
         model = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
         inference_url = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
     corpus = Corpus(corpus_path)
     store = Tickets(database)
     running: set[str] = set()
+    signing_key = os.getenv("CAMPUS_SESSION_SECRET", "").encode() or secrets.token_bytes(32)
+    public_origin = os.getenv("RENDER_EXTERNAL_URL", "").rstrip("/")
+
+    def sign(session: str) -> str:
+        return hmac.new(signing_key, session.encode(), hashlib.sha256).hexdigest()
+
+    def verified_session(request: Request) -> str | None:
+        value = request.cookies.get(COOKIE, "")
+        session, _, signature = value.partition(".")
+        if re.fullmatch(r"[a-f0-9]{64}", session) and hmac.compare_digest(signature, sign(session)):
+            return session
+        return None
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         async with httpx.AsyncClient(
             base_url=inference_url,
-            timeout=httpx.Timeout(24, connect=2), trust_env=False,
+            timeout=httpx.Timeout(24, connect=2), trust_env=False, headers=headers,
         ) as client:
             app.state.inference = client
             yield
@@ -94,7 +116,8 @@ def create_app(database: Path, corpus_path: Path = PACKAGE / "corpus.json") -> F
             if request.headers.get("sec-fetch-site") not in (None, "same-origin", "none"):
                 return JSONResponse({"detail": "Solicitud de otro sitio."}, status_code=403)
             origin = request.headers.get("origin")
-            if origin and origin != f"{request.url.scheme}://{request.url.netloc}":
+            expected_origin = public_origin or f"{request.url.scheme}://{request.url.netloc}"
+            if origin and origin != expected_origin:
                 return JSONResponse({"detail": "Origen no autorizado."}, status_code=403)
             if request.headers.get("content-type", "").partition(";")[0] != "application/json":
                 return JSONResponse({"detail": "Se esperaba una solicitud JSON."}, status_code=415)
@@ -112,14 +135,18 @@ def create_app(database: Path, corpus_path: Path = PACKAGE / "corpus.json") -> F
     app.add_middleware(LimitRequestBody)
 
     def owner(request: Request) -> str:
-        value = request.cookies.get(COOKIE, "")
-        if re.fullmatch(r"[a-f0-9]{64}", value) is None:
+        value = verified_session(request)
+        if value is None:
             raise HTTPException(401, "Volvé a abrir la bandeja para iniciar una sesión.")
         return value
 
     def limited(request: Request, session: str, action: str, limit: int) -> None:
         ip = request.client.host if request.client else "local"
-        if not store.consume((f"{action}:session:{session}", limit), (f"{action}:ip:{ip}", limit * 3)):
+        if not store.consume(
+            (f"{action}:session:{session}", limit),
+            (f"{action}:ip:{ip}", limit * 3),
+            (f"{action}:global", limit * 8),
+        ):
             raise HTTPException(429, "Alcanzaste el límite temporal. Probá de nuevo en un minuto.")
 
     def current(session: str, ticket_id: str, revision: int) -> dict:
@@ -139,10 +166,11 @@ def create_app(database: Path, corpus_path: Path = PACKAGE / "corpus.json") -> F
     @app.get("/", include_in_schema=False)
     def index(request: Request) -> Response:
         response = FileResponse(WEB / "index.html", headers={"Cache-Control": "no-store"})
-        if not re.fullmatch(r"[a-f0-9]{64}", request.cookies.get(COOKIE, "")):
+        if verified_session(request) is None:
+            session = secrets.token_hex(32)
             response.set_cookie(
-                COOKIE, secrets.token_hex(32), httponly=True, samesite="strict",
-                secure=request.url.scheme == "https",
+                COOKIE, f"{session}.{sign(session)}", httponly=True, samesite="strict",
+                secure=bool(public_origin) or request.url.scheme == "https",
             )
         return response
 
@@ -217,6 +245,7 @@ def create_app(database: Path, corpus_path: Path = PACKAGE / "corpus.json") -> F
     @app.post("/api/tickets/{ticket_id}/approve")
     def approve(ticket_id: str, payload: ReviewedText, request: Request) -> dict:
         session = owner(request)
+        limited(request, session, "review", 20)
         ticket = current(session, ticket_id, payload.revision)
         data = ticket["data"]
         refs = data.get("refs", [])
@@ -227,6 +256,7 @@ def create_app(database: Path, corpus_path: Path = PACKAGE / "corpus.json") -> F
     @app.post("/api/tickets/{ticket_id}/manual")
     def manual(ticket_id: str, payload: ReviewedText, request: Request) -> dict:
         session = owner(request)
+        limited(request, session, "review", 20)
         ticket = current(session, ticket_id, payload.revision)
         return update(session, ticket, "resolved", {"origin": "manual", "reply": redact(payload.reply)})
 

@@ -15,3 +15,9 @@ Una vez autorizado el destino, verificar el árbol y el historial con git-secret
 El despliegue debe ser verificable desde fuera del equipo y mantenerse accesible durante la corrección. Comparar opciones por disponibilidad, cuota de CPU y memoria, almacenamiento y logs. En un servicio que se apaga por inactividad, medir el arranque desde frío y comprobar qué ocurre con la base local. El enlace de evaluación debe abrir una demo con datos sintéticos y permitir probar la secuencia completa.
 
 Antes de cerrar el PDF, capturar el inicio, la interacción y la salida desde el entorno publicado. Registrar HTTP, latencia y conteos del modelo de esa instalación. Mantener identificadas por separado las mediciones de la computadora local.
+
+## Opción gratuita preparada el 20 de diciembre
+
+La configuración `render.yaml` define un servicio Python en Render con FastAPI y SQLite y el modo Groq. Para activarla, crear un servicio de tipo Blueprint desde el repositorio y cargar `GROQ_API_KEY` como secreto de Render. El modelo previsto es `openai/gpt-oss-20b`; su integración usa salida JSON con esquema, plazo de 24 segundos y validación posterior. La clave permanece en el backend. La sesión se firma con una clave generada en el servidor. El plan gratuito de Render puede hibernar y perder los datos de SQLite al reiniciar: la demo debe usar únicamente consultas sintéticas. El tráfico a Groq consume las cuotas del plan de la cuenta. Esta configuración debe probarse en un despliegue real antes de afirmar que funciona.
+
+Referencias: [Render Free](https://render.com/docs/free), [Groq Structured Outputs](https://console.groq.com/docs/structured-outputs), [Groq Rate Limits](https://console.groq.com/docs/rate-limits).

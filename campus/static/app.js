@@ -177,7 +177,8 @@ el("review").addEventListener("submit", (event) => {
 
 task("Abriendo la bandeja…", async () => {
   const [status, stored] = await Promise.all([api("status"), api("tickets")]);
-  el("mode").textContent = status.mode === "demo" ? "Demostración · datos ficticios" : "IA local · " + status.model;
+  el("mode").textContent = status.mode === "demo" ? "Demostración · datos ficticios"
+    : (status.mode === "groq" ? "IA remota · datos ficticios" : "IA local · " + status.model);
   tickets = stored;
   renderQueue();
 });

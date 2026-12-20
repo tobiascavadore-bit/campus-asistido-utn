@@ -45,6 +45,8 @@ La [comparación entre la consigna y la guía](docs/consigna-y-alcance.md) lista
 
 Los [diagramas y el guion de prueba](docs/arquitectura-y-verificacion.md) describen el recorrido y la verificación con un usuario. La [preparación de publicación](docs/publicacion.md) explica cómo conservar el historial local y verificar el acceso de la cátedra.
 
+Para el despliegue de demostración se incluye `render.yaml`, con `CAMPUS_MODE=groq` y `GROQ_API_KEY` como secreto de servidor. El modo local sigue disponible para repetir la auditoría sin usar el proveedor remoto.
+
 ## Evaluar fuentes
 
 Ejecutá `python evaluate_retrieval.py` desde esta carpeta. El resultado incluye referencias esperadas y devueltas, precisión, recall, abstenciones y vigencia por caso.
