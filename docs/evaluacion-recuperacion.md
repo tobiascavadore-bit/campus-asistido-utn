@@ -16,3 +16,7 @@ El cambio de versión se verifica con la misma consulta antes y después de la e
 ## Repetición
 
 Instalá `requirements-evaluation.txt`. Descargá `tokenizer.json` y `onnx/model_int8.onnx` de [la revisión ONNX usada](https://huggingface.co/Xenova/multilingual-e5-small/tree/761b726dd34fb83930e26aab4e9ac3899aa1fa78) en un directorio fuera del repositorio. Guardá ambos archivos en el mismo directorio y ejecutá `python compare_retrieval.py ruta/al/directorio`. El programa emite las referencias esperadas, devueltas y vigentes por consulta. [Ficha del modelo base](https://huggingface.co/intfloat/multilingual-e5-small)
+
+## Revisión del 20 de diciembre
+
+Se incorporaron expresiones de dominio y condiciones conjuntas para reconocer intenciones formuladas con variantes de vocabulario. Las consultas sobre pagos, comedor y otros temas fuera del alcance se derivan a revisión manual. Se mantiene la selección por vigencia antes de devolver los artículos. Al repetir los nueve casos del 6 de diciembre, las seis consultas respaldadas recuperaron exactamente los documentos esperados, las tres no respaldadas se abstuvieron y no hubo referencias inválidas. Como los ejemplos ya estaban disponibles al ajustar las reglas, esta es una prueba de regresión, no un conjunto de evaluación independiente. El resultado confirma la corrección de los errores observados, y la calidad en consultas inéditas sigue pendiente de una evaluación más amplia. Ejecutar `python evaluate_revised_retrieval.py` para reproducir el control.

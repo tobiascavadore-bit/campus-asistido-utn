@@ -100,7 +100,7 @@ def main():
         for query, day, expected, active, scores, ms in rows:
             start = time.perf_counter()
             returned = (
-                [source.ref for source in corpus.search(query, day)]
+                [source.ref for source in corpus.search_lexical(query, day)]
                 if threshold is None else [ref for ref, score in scores if score >= threshold]
             )
             elapsed = (time.perf_counter()-start)*1000 if threshold is None else ms
