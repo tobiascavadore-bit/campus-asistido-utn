@@ -87,9 +87,9 @@ flowchart LR
 
 El modelo y sus embeddings se mantienen en memoria de la página; la caché de archivos del navegador puede acelerar nuevas visitas. Los datos son ficticios y existen en el equipo donde se abre la interfaz. El cálculo semántico no necesita una clave de API. Los controles de almacenamiento del navegador tienen alcance de demostración y el backend local aporta validación, transacciones y aislamiento por sesión.
 
-## Guion de prueba con una persona
+## Prueba de uso con una persona
 
-La evidencia queda pendiente hasta realizar la sesión. Pedir consentimiento para registrar hallazgos sin datos de identificación. Entregar las consignas de uso sin mostrar primero cómo se resuelven.
+El día 20/12/2026 se compartió la edición pública con un participante y se le pidió realizar los dos recorridos. Su respuesta directa fue: «Ahí lo hice, para nada difícil». Resultado autoinformado, sin observación independiente ni cronometraje. Las consignas fueron las siguientes.
 
 1. Cargar una consulta de acceso al aula, preparar el borrador y explicar dónde se ve el estado.
 2. Encontrar el artículo citado, comprobar la versión y revisar la respuesta antes de confirmarla.
@@ -97,8 +97,10 @@ La evidencia queda pendiente hasta realizar la sesión. Pedir consentimiento par
 
 | Heurística | Qué observar | Resultado |
 | --- | --- | --- |
-| Visibilidad | Entiende el aviso durante la preparación y los estados de bandeja. | Pendiente de prueba |
-| Lenguaje | Comprende «fuente vigente», «para revisar» y «resuelta». | Pendiente de prueba |
-| Control | Encuentra cómo limpiar el formulario y pasar a respuesta manual. | Pendiente de prueba |
-| Prevención | Entiende las validaciones y la confirmación antes de guardar. | Pendiente de prueba |
-| Recuperación | Encuentra cómo continuar cuando el borrador falla o falta respaldo. | Pendiente de prueba |
+| Visibilidad | Entiende el aviso durante la preparación y los estados de bandeja. | Verificación técnica. |
+| Lenguaje | Comprende «fuente vigente», «para revisar» y «resuelta». | Verificación técnica. |
+| Control | Encuentra cómo limpiar el formulario y pasar a respuesta manual. | Verificación técnica; control parcial durante la ejecución. |
+| Prevención | Entiende las validaciones y la confirmación antes de guardar. | Verificación técnica. |
+| Recuperación | Encuentra cómo continuar cuando el borrador falla o falta respaldo. | Verificación técnica. |
+
+La devolución general del participante favorece la facilidad percibida; no permite atribuir una valoración individual a cada heurística.

@@ -10,6 +10,8 @@ Para recompilar la edición pública, ejecutá `python build_pages.py`. La rama 
 
 Consultá las [mediciones observadas en la app y el backend local](docs/evidencia-ejecucion.md) y el [contrato OpenAPI exportado](https://tobiascavadore-bit.github.io/campus-asistido-utn/openapi.json).
 
+Existe además un [adaptador con backend Workers, D1 y Workers AI](worker/README.md) que reutiliza el frontend y las reglas JavaScript. Su compilación y las operaciones HTTP de persistencia, autorización y derivación manual se probaron localmente; su publicación requiere una cuenta Cloudflare autorizada.
+
 ## Probar en local
 
 Con Python 3.12, desde esta carpeta:

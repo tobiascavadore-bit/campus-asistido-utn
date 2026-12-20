@@ -10,3 +10,7 @@ __pycache__/
 *.onnx
 *.safetensors
 runtime/
+.wrangler/
+worker/dist/
+worker/wrangler.local.jsonc
+node_modules/

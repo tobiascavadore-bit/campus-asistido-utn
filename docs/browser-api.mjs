@@ -1,26 +1,12 @@
+import {activeSources as currentSources, candidates, categories, redact} from "./domain.mjs";
+
 const MODEL = "Xenova/multilingual-e5-small";
 const REVISION = "761b726dd34fb83930e26aab4e9ac3899aa1fa78";
 
 const STORAGE = "campus-asistido-v1";
-const categories = {AUL: "Acceso", CAL: "Calendario", CER: "Certificados"};
-const signals = {
-  "AUL-01": ["contrasena clave credenciales login acceso ingreso sesion", "acceder ingresar entrar iniciar", "aula campus sesion"],
-  "AUL-02": ["desaparecio matricula inscripcion figura aparece", "visible listado lista registrado habilitado", "curso cursos materia aula aulas"],
-  "CAL-01": ["cronograma calendario vencimiento plazo fecha fechas deadline prorroga", "cuando cierre vence vencen tarde", "entrega actividad parcial examen practico tarea"],
-  "CER-01": ["certificado certificados diploma diplomas constancia certificacion", "comprobante acreditar acredite", "cursada curso termine finalice aprobe"],
-};
 let corpusPromise;
 let modelPromise;
 const embeddingCache = new Map();
-
-function words(text) {
-  return new Set(text.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "").match(/[a-z]+/g) || []);
-}
-
-function redact(text) {
-  return text.trim().replace(/\b[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}\b/gi, "[correo]")
-    .replace(/(?<!\w)(?:\+?\d[ .()\-]*){7,}\d?(?!\w)/g, "[identificador]");
-}
 
 async function activeSources() {
   corpusPromise ??= fetch("./corpus.json").then(async response => {
@@ -28,24 +14,7 @@ async function activeSources() {
     return {sources: await response.json(), http: response.status};
   }).catch(error => { corpusPromise = undefined; throw error; });
   const {sources, http} = await corpusPromise;
-  const date = new Date().toISOString().slice(0, 10);
-  const latest = new Map();
-  for (const source of [...sources].sort((a, b) => a.version - b.version)) {
-    if (source.valid_from <= date && (!source.valid_until || date <= source.valid_until)) {
-      latest.set(source.id, {...source, ref: `${source.id}@${source.version}`});
-    }
-  }
-  return {sources: [...latest.values()], http};
-}
-
-function candidates(query, sources) {
-  const terms = words(query);
-  const has = list => list.split(" ").some(word => terms.has(word));
-  if (has("pago pagar tarjeta comedor bicicleta biblioteca factura")) return [];
-  return sources.filter(source => {
-    const rule = signals[source.id];
-    return rule && (has(rule[0]) || (has(rule[1]) && has(rule[2])));
-  });
+  return {sources: currentSources(sources), http};
 }
 
 async function getModel(progress) {

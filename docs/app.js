@@ -186,7 +186,7 @@ task("Abriendo la bandeja…", async () => {
   const [status, stored] = await Promise.all([api("status"), api("tickets")]);
   el("mode").textContent = status.mode === "demo" ? "Demostración · datos ficticios"
     : (status.mode === "browser" ? "IA en el navegador · datos ficticios" :
-      (status.mode === "groq" ? "IA remota · datos ficticios" : "IA local · " + status.model));
+      (["groq", "cloudflare"].includes(status.mode) ? "IA remota · datos ficticios" : "IA local · " + status.model));
   tickets = stored;
   renderQueue();
 });

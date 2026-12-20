@@ -7,11 +7,11 @@ ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "campus" / "static"
 PAGES = ROOT / "docs"
 
-for file in ("app.js", "styles.css", "browser-api.mjs"):
+for file in ("app.js", "styles.css", "browser-api.mjs", "domain.mjs"):
     shutil.copyfile(WEB / file, PAGES / file)
 shutil.copyfile(ROOT / "campus" / "corpus.json", PAGES / "corpus.json")
 
-version = sha256(b"".join((WEB / file).read_bytes() for file in ("app.js", "browser-api.mjs"))).hexdigest()[:12]
+version = sha256(b"".join((WEB / file).read_bytes() for file in ("app.js", "browser-api.mjs", "domain.mjs"))).hexdigest()[:12]
 html = (WEB / "index.html").read_text(encoding="utf-8").replace('/static/', './')
 html = html.replace('<script src="./app.js" defer></script>', f'<script type="module" src="./browser-entry.mjs?v={version}"></script>')
 html = html.replace('<p class="muted">Usá datos ficticios para probar el flujo.</p>', '''<p class="muted">Usá datos ficticios para probar el flujo. La primera preparación descarga el modelo semántico (aprox. 118 MB). Las consultas quedan en este navegador.</p>''')
