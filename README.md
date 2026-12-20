@@ -4,7 +4,7 @@ Aplicación académica para clasificar consultas de soporte, preparar borradores
 
 ## Demo pública
 
-Abrí [Campus Asistido en GitHub Pages](https://tobiascavadore-bit.github.io/campus-asistido-utn/). Esta edición ejecuta recuperación semántica con `multilingual-e5-small` y Transformers.js/WASM en el navegador. El primer borrador descarga aproximadamente 118 MB de pesos y archivos del tokenizador. Los candidatos se restringen por reglas de dominio y vigencia; el modelo ordena los candidatos y se propone el texto del artículo elegido para revisión. El diagnóstico muestra las mediciones reales del navegador. Los tickets son ficticios y se guardan en el almacenamiento local. La edición FastAPI documentada debajo ejecuta la generación con Qwen y usa SQLite, HTTP y controles de servidor.
+Abrí [Campus Asistido en GitHub Pages](https://tobiascavadore-bit.github.io/campus-asistido-utn/). Esta edición ejecuta recuperación semántica con `multilingual-e5-small` y Transformers.js/WASM en el navegador. El primer borrador descarga aproximadamente 118 MB de pesos y archivos del tokenizador. Los candidatos se restringen por reglas de dominio y vigencia; el modelo los ordena y se propone el texto de hasta tres artículos en orden de relevancia. El diagnóstico muestra las mediciones reales del navegador. Los tickets son ficticios y se guardan en el almacenamiento local. La edición FastAPI documentada debajo ejecuta la generación con Qwen y usa SQLite, HTTP y controles de servidor.
 
 Para recompilar la edición pública, ejecutá `python build_pages.py`. La rama `main`, carpeta `docs/`, sirve los archivos estáticos. La [guía de publicación](docs/publicacion.md) describe las diferencias de alcance.
 

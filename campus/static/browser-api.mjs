@@ -124,13 +124,14 @@ async function draft(ticket, progress) {
     console.warn("Fallo de inferencia local", error);
     return manual("No pudimos cargar o ejecutar el modelo en este navegador. Podés redactar manualmente.", "modelo_no_disponible");
   }
-  const best = ranked[0];
-  const {ref, title, body} = best.source;
+  const selected = ranked.slice(0, 3);
+  const sourcesForReview = selected.map(({source: {ref, title, body}}) => ({ref, title, body}));
+  const refs = sourcesForReview.map(source => source.ref);
   return update(ticket, "review", {
-    category: categories[best.source.id.slice(0, 3)], reply: body,
-    refs: [ref], sources: [{ref, title, body}], origin: "browser",
+    category: categories[selected[0].source.id.slice(0, 3)], reply: sourcesForReview.map(source => source.body).join("\n\n"),
+    refs, sources: sourcesForReview, origin: "browser",
     metrics: {...metrics, status: "review", inference: true, elapsed_ms: Math.round(performance.now() - start),
-      score: Number(best.score.toFixed(5)), refs: [ref], output: "extractivo"},
+      scores: selected.map(({source, score}) => ({ref: source.ref, cosine: Number(score.toFixed(5))})), refs, output: "extractivo"},
   });
 }
 
