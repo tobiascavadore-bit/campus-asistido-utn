@@ -55,7 +55,7 @@ python -m uvicorn campus.app:app_factory --factory --host 127.0.0.1 --port 8080
 
 Ejecutá `python evaluate_inference.py` para verificar categoría, fuente y derivación manual con cuatro casos. La salida de Uvicorn muestra los tokens y la latencia informados en esa corrida. Consultá [la evaluación local](docs/inferencia-local.md) para ver resultados y límites.
 
-La [comparación entre la consigna y la guía](docs/consigna-y-alcance.md) lista la evidencia pendiente para la publicación y el informe.
+La [comparación entre la consigna y la guía](docs/consigna-y-alcance.md) documenta los criterios de la entrega y el alcance inicial.
 
 Los [diagramas y el guion de prueba](docs/arquitectura-y-verificacion.md) describen el recorrido y la verificación con un usuario. La [preparación de publicación](docs/publicacion.md) explica cómo conservar el historial local y verificar el acceso de la cátedra.
 

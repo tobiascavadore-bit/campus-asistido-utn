@@ -57,4 +57,4 @@ Evento original del backend para acceso (se omite el identificador interno de ti
 {"payload":{"revision":1},"http":200,"state":"review","mode":"llama.cpp","model":"qwen2.5-1.5b-instruct","refs":["AUL-01@2"],"elapsed_ms":4410.78,"provider_http":200,"prompt_tokens":292,"completion_tokens":109}
 ```
 
-La edición que usa FastAPI y SQLite se verificó en la computadora de desarrollo. GitHub Pages aloja los archivos de la edición web y la documentación del backend. El alojamiento remoto del backend y sus logs de servidor sigue pendiente. Las evidencias web y locales tienen alcances diferentes.
+La edición que usa FastAPI y SQLite se verificó en la computadora de desarrollo. GitHub Pages aloja la edición semántica web. Más tarde se publicó un backend generativo equivalente en Cloudflare Workers y D1. Sus [pruebas y logs de producción](evidencia-produccion.md) complementan estas mediciones anteriores.

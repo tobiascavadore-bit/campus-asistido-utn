@@ -1,5 +1,7 @@
 # Trabajo final de UTN: alcance y criterios
 
+**Actualización del 20/12:** la edición generativa de Campus Asistido está publicada en [Cloudflare Workers](https://campus-asistido-utn.tobias-utn.workers.dev/) con D1 y Workers AI. Las [pruebas de producción](evidencia-produccion.md), la [prueba de usuario](arquitectura-y-verificacion.md#prueba-de-uso-con-una-persona) y el repositorio público completan las evidencias previstas en el planteamiento original de esta página.
+
 Cierre en el campus: martes 22 de diciembre de 2026, 23:59 (Buenos Aires).
 
 Fuentes: consigna oficial, guía de desarrollo y devolución de la primera entrega, disponibles en el campus del curso.
