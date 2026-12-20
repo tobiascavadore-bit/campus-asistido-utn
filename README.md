@@ -2,7 +2,11 @@
 
 Aplicación académica para clasificar consultas de soporte, preparar borradores con fuentes vigentes y registrar una respuesta revisada por un operador. Usa datos sintéticos de acceso a aulas, calendario y certificados.
 
-## Demo pública
+## Aplicación pública completa
+
+Abrí [Campus Asistido en producción](https://campus-asistido-utn.tobias-utn.workers.dev/). La edición principal funciona en Cloudflare Workers con D1 y Workers AI, y permite generar borradores con Llama 3.3 70B, comprobar las fuentes y confirmar o redactar manualmente. Se verificó el recorrido completo y los controles de sesión, propiedad y aprobación. Consultá el [contrato OpenAPI](https://campus-asistido-utn.tobias-utn.workers.dev/openapi.json) y las [trazas de producción](docs/evidencia-produccion.md).
+
+## Demo pública alternativa
 
 Abrí [Campus Asistido en GitHub Pages](https://tobiascavadore-bit.github.io/campus-asistido-utn/). Esta edición ejecuta recuperación semántica con `multilingual-e5-small` y Transformers.js/WASM en el navegador. El primer borrador descarga aproximadamente 118 MB de pesos y archivos del tokenizador. Los candidatos se restringen por reglas de dominio y vigencia; el modelo los ordena y se propone el texto de hasta tres artículos en orden de relevancia. El diagnóstico muestra las mediciones reales del navegador. Los tickets son ficticios y se guardan en el almacenamiento local. La edición FastAPI documentada debajo ejecuta la generación con Qwen y usa SQLite, HTTP y controles de servidor.
 
@@ -10,7 +14,7 @@ Para recompilar la edición pública, ejecutá `python build_pages.py`. La rama 
 
 Consultá las [mediciones observadas en la app y el backend local](docs/evidencia-ejecucion.md) y el [contrato OpenAPI exportado](https://tobiascavadore-bit.github.io/campus-asistido-utn/openapi.json).
 
-Existe además un [adaptador con backend Workers, D1 y Workers AI](worker/README.md) que reutiliza el frontend y las reglas JavaScript. Su compilación y las operaciones HTTP de persistencia, autorización y derivación manual se probaron localmente; su publicación requiere una cuenta Cloudflare autorizada.
+La [implementación Workers, D1 y Workers AI](worker/README.md) reutiliza el frontend y las reglas JavaScript. La aplicación principal está publicada y el README de esa carpeta explica cómo reproducir el despliegue.
 
 ## Probar en local
 

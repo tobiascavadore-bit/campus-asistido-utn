@@ -1,5 +1,9 @@
 # Publicación y verificación
 
+## Edición generativa en producción, 20 de diciembre
+
+La [aplicación principal](https://campus-asistido-utn.tobias-utn.workers.dev/) está desplegada en Cloudflare Workers. Utiliza el modelo `@cf/meta/llama-3.3-70b-instruct-fp8-fast` mediante Workers AI, y D1 para persistir tickets, revisiones y cuotas. Se verificaron solicitudes HTTPS reales, tres borradores respaldados, la resolución manual sin fuente, el aislamiento entre sesiones y el contrato OpenAPI. La cuenta se autorizó expresamente para la publicación sin activar un plan pago. Véanse las [mediciones de producción](evidencia-produccion.md). La edición local en Python y la demo en GitHub Pages siguen disponibles para reproducción y comparación.
+
 ## Edición pública del 20 de diciembre
 
 - [Código e historial público](https://github.com/tobiascavadore-bit/campus-asistido-utn)
@@ -7,7 +11,7 @@
 
 GitHub Pages sirve la bandeja y el corpus versionado. El adaptador de navegador ejecuta el modelo multilingüe E5 mediante Transformers.js 3.8.1 y WASM, con pesos INT8 fijados a una revisión. Las reglas de dominio y vigencia acotan los candidatos y el modelo los ordena por similitud coseno. Se prepara un borrador extractivo a partir de hasta tres artículos seleccionados, con aprobación humana o salida manual. El diagnóstico informa el HTTP del corpus, dimensiones, tokens de consulta, latencia y referencias. La descarga inicial del modelo puede demorar. La aplicación guarda las consultas en el almacenamiento local del navegador. Los pesos se descargan de Hugging Face y se calculan los embeddings en el equipo del usuario. Usar solamente datos ficticios.
 
-Esta arquitectura permite probar el flujo sin cuentas adicionales ni un equipo anfitrión conectado. GitHub Pages no ejecuta Python: el backend FastAPI, SQLite, generación Qwen, cuotas por IP y logs HTTP de inferencia se verificaron en local. Su alojamiento remoto sigue pendiente. La configuración opcional de Render/Groq que se describe debajo se conserva para reproducir un despliegue del backend completo.
+Esta arquitectura permite probar el flujo sin cuentas adicionales ni un equipo anfitrión conectado. GitHub Pages no ejecuta Python. FastAPI, SQLite y generación Qwen se verificaron en local, y la edición generativa pública implementa las operaciones equivalentes sobre Workers, D1 y Workers AI. La configuración opcional de Render/Groq que se describe debajo se conserva como alternativa de despliegue.
 
 La entrega pide dos direcciones distintas. El repositorio público de GitHub muestra los archivos y sus commits. La dirección de la app permite que el docente use el sistema que corre en un servidor.
 

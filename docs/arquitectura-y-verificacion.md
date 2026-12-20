@@ -1,6 +1,20 @@
 # Arquitectura y verificación
 
-## Componentes ejecutados
+## Arquitectura en producción
+
+```mermaid
+flowchart LR
+    O[Operador / navegador] -- HTTPS JSON --> W[Cloudflare Worker]
+    W --> D[(D1: tickets, revisiones y cuotas)]
+    W --> C[Corpus versionado en memoria]
+    W -- Contexto filtrado y esquema --> A[Workers AI / Llama 3.3 70B]
+    A -- Respuesta JSON y tokens --> W
+    W -- Validación y estado --> O
+```
+
+El Worker usa el mismo frontend y las reglas de recuperación compartidas con la demo web. La sesión se firma, la información sensible se filtra por patrones y la transición del ticket se guarda condicionalmente por revisión en D1. El corpus está incorporado al módulo y se reutiliza mientras vive el isolate. La caché interna del proveedor no se instrumentó. Las respuestas de tickets llevan Cache-Control: no-store. Véanse [resultados y logs reales](evidencia-produccion.md).
+
+## Componentes ejecutados en local
 
 ```mermaid
 flowchart LR
@@ -69,7 +83,7 @@ sequenceDiagram
 | Datos | SQLite y corpus versionado | Transacciones locales, baja complejidad y verificación de revisiones. PostgreSQL y pgvector quedan como alternativa para índices vectoriales y mayor concurrencia. |
 | IA | Qwen2.5-1.5B-Instruct con llama.cpp | Borradores breves con esquema y coste de inferencia medible en CPU. Un modelo mayor o remoto se justifica si mejora las respuestas dentro de la latencia y presupuesto acordados. |
 | Orquestación | Código de aplicación | El modelo recibe contexto y devuelve texto estructurado. El servidor decide transiciones, permisos y reintentos que el operador inicia. Un framework de agentes agregaría piezas sin una necesidad probada. |
-| Hosting | GitHub Pages (edición web) | Sirve la interfaz y el corpus por HTTPS. El modelo semántico corre en el navegador y las consultas se guardan localmente. El alojamiento remoto del backend FastAPI y su generación Qwen queda pendiente. |
+| Hosting | Cloudflare Workers (principal), GitHub Pages (alternativa) | El Worker ejecuta un backend JavaScript con D1 y Workers AI. GitHub Pages sirve la edición semántica en navegador. FastAPI y Qwen se mantienen como implementación local. |
 
 ## Arquitectura de la edición pública
 

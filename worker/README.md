@@ -2,6 +2,8 @@
 
 El Worker reutiliza la interfaz y las reglas de dominio de Campus Asistido. Expone las operaciones HTTP de los tickets, valida referencias y confirmación del operador, y guarda cada revisión en D1 (SQLite administrado). Workers AI ejecuta un modelo de lenguaje que recibe solamente consultas de demostración y el corpus sintético. El proveedor se vincula de manera nativa; el navegador nunca recibe una clave de inferencia.
 
+[Aplicación en vivo](https://campus-asistido-utn.tobias-utn.workers.dev/) · [OpenAPI](https://campus-asistido-utn.tobias-utn.workers.dev/openapi.json) · [Evidencia de producción](../docs/evidencia-produccion.md).
+
 ## Despliegue reproducible
 
 1. Instalá Wrangler con Node.js y autorizá una cuenta Cloudflare en el plan Free. No habilites facturación para esta demo.
