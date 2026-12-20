@@ -8,6 +8,8 @@ Abrí [Campus Asistido en GitHub Pages](https://tobiascavadore-bit.github.io/cam
 
 Para recompilar la edición pública, ejecutá `python build_pages.py`. La rama `main`, carpeta `docs/`, sirve los archivos estáticos. La [guía de publicación](docs/publicacion.md) describe las diferencias de alcance.
 
+Consultá las [mediciones observadas en la app y el backend local](docs/evidencia-ejecucion.md) y el [contrato OpenAPI exportado](https://tobiascavadore-bit.github.io/campus-asistido-utn/openapi.json).
+
 ## Probar en local
 
 Con Python 3.12, desde esta carpeta:
